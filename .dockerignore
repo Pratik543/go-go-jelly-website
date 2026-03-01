@@ -1,0 +1,12 @@
+Dockerfile
+docker-compose*.yml
+.git
+.gitignore
+.env*
+node_modules
+README.md
+LICENSE
+*.md
+.vscode
+.idea
+*.yml
