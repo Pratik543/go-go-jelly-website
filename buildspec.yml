@@ -1,5 +1,10 @@
 version: 0.2
 
+env:
+  variables:
+    S3_BUCKET: "go-go-jelly-website"
+    AWS_DEFAULT_REGION: "ap-south-1"
+
 phases:
   install:
     commands:
@@ -12,11 +17,10 @@ phases:
   build:
     commands:
       - echo "Building static HTML site"
-      - mkdir -p output
-      # Copy all files to output directory
-      - cp -r ./app output/ || true
-      # Remove buildspec from artifacts
-      - rm -f output/buildspec.yml
+      - aws s3 sync app/ s3://${S3_BUCKET}/ --delete --cache-control "max-age=86400"
+      # Set no-cache on index.html so users always get the latest version
+      - aws s3 cp app/index.html s3://${S3_BUCKET}/index.html --cache-control "no-cache, no-store, must-revalidate"
+      - echo "Deployment to S3 complete"
 
   post_build:
     commands:
@@ -26,6 +30,5 @@ phases:
 
 artifacts:
   files:
-    - "**/*"
-  base-directory: output
-  discard-paths: no
+    - "app/**/*"
+  base-directory: "."
